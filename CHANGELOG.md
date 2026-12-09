@@ -1,3 +1,11 @@
+## v8.0.1 (2026-12-09)
+
+## v7.4.3 (2026-12-09)
+
+### Fix
+
+- make RichTextField generic so null=True types as str | None
+
 ## v8.0.0 (2026-11-02)
 
 ### Feat
