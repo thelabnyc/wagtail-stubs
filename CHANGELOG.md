@@ -1,3 +1,14 @@
+## v8.1.1 (2026-12-09)
+
+## v8.0.1 (2026-12-09)
+
+## v7.4.3 (2026-12-09)
+
+### Fix
+
+- accept nullable RichTextFields in the v3 rich text schema functions
+- make RichTextField generic so null=True types as str | None
+
 ## v8.1.0 (2026-11-04)
 
 ### Feat
