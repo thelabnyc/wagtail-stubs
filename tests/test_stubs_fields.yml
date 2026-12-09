@@ -27,3 +27,51 @@
         assert_type(RichTextField().clone(), RichTextField[str, str])
   installed_apps:
     - main
+
+- case: rich_text_field_subclass_nullable
+  mypy_config: |
+    [mypy]
+    plugins = mypy_django_plugin.main
+    disallow_any_generics = True
+
+    [mypy.plugins.django-stubs]
+    django_settings_module = tests.mypy_test_settings
+  main: |
+    from typing import Any, Literal, assert_type, overload
+
+    from django.db import models
+    from typing_extensions import TypeVar
+    from wagtail.fields import RichTextField
+
+    _ST = TypeVar("_ST", contravariant=True, default=str)
+    _GT = TypeVar("_GT", covariant=True, default=str)
+
+    class PlainRichTextField(RichTextField): ...
+
+    # A generic subclass declares its own null overloads, since mypy doesn't bind
+    # an inherited self-typed overload to the subclass's type parameters.
+    class GenericRichTextField(RichTextField[_ST, _GT]):
+        @overload
+        def __init__(self, *args: Any, null: Literal[False] = False, **kwargs: Any) -> None: ...
+        @overload
+        def __init__(
+            self: GenericRichTextField[str | None, str | None], *args: Any, null: Literal[True], **kwargs: Any
+        ) -> None: ...
+        @overload
+        def __init__(self, *args: Any, null: bool, **kwargs: Any) -> None: ...
+        def __init__(self, *args: Any, **kwargs: Any) -> None: ...
+
+    def is_nullable() -> bool:
+        return True
+
+    class Article(models.Model):
+        plain = PlainRichTextField(null=True)  # E: PlainRichTextField is nullable but its generic get type parameter is not optional  [misc]
+        generic = GenericRichTextField(null=True)
+        generic_required = GenericRichTextField()
+        flagged = RichTextField(null=is_nullable())
+
+    def check(article: Article) -> None:
+        assert_type(article.generic, str | None)
+        assert_type(article.generic_required, str)
+  installed_apps:
+    - main
