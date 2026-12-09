@@ -29,6 +29,14 @@
 - type send_mail keywords and add get_default_connection
 - accept None in find_for_request and language variant lookup
 
+## v8.0.1 (2026-12-09)
+
+## v7.4.3 (2026-12-09)
+
+### Fix
+
+- make RichTextField generic so null=True types as str | None
+
 ## v8.0.0 (2026-11-02)
 
 ### Feat
@@ -67,6 +75,12 @@
 - keep consumer-visible PageLinkHandler and setting lookup types
 - correct embeds, search and settings form drift and narrow allowlist
 - type swapper Page sites and page parameters as AbstractPage
+
+## v7.4.3 (2026-12-09)
+
+### Fix
+
+- make RichTextField generic so null=True types as str | None
 
 ## v7.4.2 (2026-05-24)
 
