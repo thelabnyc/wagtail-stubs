@@ -37,6 +37,12 @@
 - correct embeds, search and settings form drift and narrow allowlist
 - type swapper Page sites and page parameters as AbstractPage
 
+## v7.4.3 (2026-12-09)
+
+### Fix
+
+- make RichTextField generic so null=True types as str | None
+
 ## v7.4.2 (2026-05-24)
 
 ### Fix
