@@ -1,5 +1,5 @@
 from collections.abc import Generator, Sequence
-from typing import Any
+from typing import Any, Literal, Self, overload
 
 from django.core import checks
 from django.core.validators import BaseValidator
@@ -10,6 +10,7 @@ from django.db.models.expressions import Expression
 from django.db.models.lookups import Lookup, Transform
 from django.forms import Field as FormField
 from django.utils.functional import cached_property
+from typing_extensions import TypeVar
 from wagtail.blocks import Block, BlockField, StreamBlock, StreamValue
 from wagtail.blocks.base import BoundBlock
 
@@ -19,13 +20,41 @@ class NoFutureDateValidator(BaseValidator):
     def __init__(self, message: str | None = None) -> None: ...
     def __call__(self, value: Any) -> None: ...
 
-class RichTextField(models.TextField):
+_ST_RichText_contra = TypeVar("_ST_RichText_contra", contravariant=True, default=str)
+_GT_RichText_co = TypeVar("_GT_RichText_co", covariant=True, default=str)
+
+class RichTextField(models.TextField[_ST_RichText_contra, _GT_RichText_co]):
     editor: str
     features: list[str] | None
+    @overload
     def __init__(
-        self, *args: Any, editor: str = "default", features: list[str] | None = None, **kwargs: Any
+        self,
+        *args: Any,
+        editor: str = "default",
+        features: list[str] | None = None,
+        null: Literal[False] = False,
+        **kwargs: Any,
     ) -> None: ...
-    def clone(self) -> RichTextField: ...
+    @overload
+    def __init__(
+        self: RichTextField[str | None, str | None],
+        *args: Any,
+        editor: str = "default",
+        features: list[str] | None = None,
+        null: Literal[True],
+        **kwargs: Any,
+    ) -> None: ...
+    # Lets a subclass that isn't generic (`class Sub(RichTextField): ...`) still match `null=True`.
+    @overload
+    def __init__(
+        self,
+        *args: Any,
+        editor: str = "default",
+        features: list[str] | None = None,
+        null: bool,
+        **kwargs: Any,
+    ) -> None: ...
+    def clone(self) -> Self: ...
     def formfield(self, **kwargs: Any) -> FormField: ...
     def get_searchable_content(self, value: str) -> list[str]: ...
     def extract_references(self, value: str) -> Generator[tuple[str, str, str, str]]: ...

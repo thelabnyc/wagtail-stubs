@@ -1,0 +1,29 @@
+- case: rich_text_field_nullable
+  mypy_config: |
+    [mypy]
+    plugins = mypy_django_plugin.main
+    disallow_any_generics = True
+
+    [mypy.plugins.django-stubs]
+    django_settings_module = tests.mypy_test_settings
+  main: |
+    from typing import assert_type
+
+    from django.db import models
+    from wagtail.fields import RichTextField
+
+    class Article(models.Model):
+        body = RichTextField()
+        intro = RichTextField(null=True, blank=True)
+        summary = RichTextField(features=["bold"], null=True)
+        strict = RichTextField(null=False)
+
+    def check(article: Article) -> None:
+        assert_type(article.body, str)
+        assert_type(article.intro, str | None)
+        assert_type(article.summary, str | None)
+        assert_type(article.strict, str)
+        article.intro = None
+        assert_type(RichTextField().clone(), RichTextField[str, str])
+  installed_apps:
+    - main
