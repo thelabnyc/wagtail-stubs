@@ -670,3 +670,22 @@
         list_images(request, ordering)  # E: Too many positional arguments for "list_images"  [call-arg]  # N: "list_images" defined in "wagtail.images.api.v3.router"
         list_documents(request, ordering)  # E: Too many positional arguments for "list_documents"  [call-arg]  # N: "list_documents" defined in "wagtail.documents.api.v3.router"
         list_snippet_revisions(request, type="app.Advert", pk="1", ninja_pagination=ordering)  # E: Argument "ninja_pagination" to "list_snippet_revisions" has incompatible type "OrderingSchema"; expected "Input | None"  [arg-type]
+
+- case: api_v3_rich_text_schema_accepts_nullable_field
+  mypy_config: |
+    [mypy]
+    plugins = mypy_django_plugin.main
+
+    [mypy.plugins.django-stubs]
+    django_settings_module = tests.mypy_test_settings
+  main: |
+    from wagtail.api.v3.schemas.generators import read, write
+    from wagtail.fields import RichTextField
+
+    def check(
+        reader: read.SchemaGenerator,
+        writer: write.InputSchemaGenerator,
+        field: RichTextField[str | None, str | None],
+    ) -> None:
+        read.rich_text_schema(reader, field)
+        write.rich_text_schema(writer, field)
